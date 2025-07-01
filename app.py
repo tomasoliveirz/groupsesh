@@ -588,8 +588,27 @@ def server_error(e):
     return render_template('500.html'), 500
 
 
+# Disable the Chromium/QtWebEngine sandbox in environments where user namespaces are not available.
+# This prevents crashes like:
+#   "The setuid sandbox is not running as root" and
+#   "FATAL:zygote_host_impl_linux.cc(207) Check failed".
+# These errors occur when an embedded Chromium process (used by QtWebEngine or similar)
+# attempts to enter a new PID / network namespace without the necessary privileges.
+# Setting the following flags tells Chromium to skip the sandbox, allowing the server
+# to start cleanly even inside containers, rootless pods, or CI runners.
+# The variables are ignored by normal deployments on full Linux desktops, so it is
+# safe to always set them.
+os.environ.setdefault("QTWEBENGINE_DISABLE_SANDBOX", "1")
+os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--no-sandbox --disable-dev-shm-usage")
+
+
 # Run the application
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     host = os.environ.get('HOST', '0.0.0.0')  # Use 0.0.0.0 to allow external connections
-    app.run(host=host, port=port, debug=app.config.get('DEBUG', False))
+    app.run(
+        host=host,
+        port=port,
+        debug=app.config.get('DEBUG', False),
+        use_reloader=False  # Avoid spawning a secondary process that triggers the sandbox issue
+    )

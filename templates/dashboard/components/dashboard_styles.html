@@ -1,4 +1,20 @@
 <style>
+    /* Estilos para o switch de highlight */
+    .form-check-input:checked {
+        background-color: #198754;
+        border-color: #198754;
+    }
+    
+    .form-check-input:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+    
+    .form-check-label {
+        font-weight: 500;
+        color: #495057;
+    }
+    
     .participant-card {
         cursor: pointer;
         transition: all 0.2s;
@@ -7,48 +23,59 @@
         background-color: rgba(0, 123, 255, 0.05);
     }
     .fc-day-has-participants {
-        position: relative;
+        position: relative !important;
     }
     .fc-day-has-participants:after {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 0;
-        height: 0;
-        border-style: solid;
-        border-width: 0 12px 12px 0;
-        border-color: transparent #198754 transparent transparent;
+        content: "" !important;
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+        border-style: solid !important;
+        border-width: 0 12px 12px 0 !important;
+        border-color: transparent #198754 transparent transparent !important;
+        z-index: 5 !important;
     }
     .participant-count {
-        position: absolute;
-        bottom: 5px;
-        right: 5px;
-        background-color: #198754;
-        color: white;
-        border-radius: 50%;
-        width: 22px;
-        height: 22px;
-        font-size: 12px;
-        line-height: 22px;
-        text-align: center;
+        position: absolute !important;
+        bottom: 8px !important;
+        right: 8px !important;
+        background-color: #198754 !important;
+        color: white !important;
+        border-radius: 50% !important;
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        line-height: 24px !important;
+        text-align: center !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
+        border: 2px solid white !important;
+        z-index: 10 !important;
+        display: block !important;
     }
     .highlight-participants .fc-daygrid-day-frame {
-        transition: background-color 0.3s;
+        transition: all 0.3s ease;
+        border-radius: 6px;
     }
-    .highlight-participants[data-count="0"] .fc-daygrid-day-frame {
+    .highlight-participants.active[data-count="0"] .fc-daygrid-day-frame {
         background-color: #f8d7da !important;
+        box-shadow: inset 0 0 0 2px #dc3545;
     }
-    .highlight-participants[data-count="1"] .fc-daygrid-day-frame {
+    .highlight-participants.active[data-count="1"] .fc-daygrid-day-frame {
         background-color: #fff3cd !important;
+        box-shadow: inset 0 0 0 2px #ffc107;
     }
-    .highlight-participants[data-count="2"] .fc-daygrid-day-frame {
+    .highlight-participants.active[data-count="2"] .fc-daygrid-day-frame {
         background-color: #d1e7dd !important;
+        box-shadow: inset 0 0 0 2px #198754;
     }
-    .highlight-participants[data-count="3"] .fc-daygrid-day-frame,
-    .highlight-participants[data-count="4"] .fc-daygrid-day-frame,
-    .highlight-participants[data-count="5+"] .fc-daygrid-day-frame {
+    .highlight-participants.active[data-count="3"] .fc-daygrid-day-frame,
+    .highlight-participants.active[data-count="4"] .fc-daygrid-day-frame,
+    .highlight-participants.active[data-count="5+"] .fc-daygrid-day-frame {
         background-color: #bfe5c7 !important;
+        box-shadow: inset 0 0 0 2px #198754;
     }
     .admin-badge {
         background-color: #4F46E5;

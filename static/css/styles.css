@@ -506,3 +506,46 @@ main.page-transition-in {
     width: 3rem;
     height: 3rem;
 }
+
+/* User Dropdown Menu */
+.user-dropdown-menu {
+    min-width: 250px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 0.5rem 0;
+}
+
+.user-dropdown-menu .dropdown-header {
+    color: #495057;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    margin: 0 0 0.5rem 0;
+    border-radius: 8px 8px 0 0;
+}
+
+.user-dropdown-menu .dropdown-item {
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    margin: 0 0.5rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+}
+
+.user-dropdown-menu .dropdown-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(4px);
+}
+
+.user-dropdown-menu .dropdown-item i {
+    font-size: 1.1em;
+    width: 20px;
+    text-align: center;
+}
+
+.user-dropdown-menu .badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+}

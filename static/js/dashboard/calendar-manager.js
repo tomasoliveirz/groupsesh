@@ -20,6 +20,103 @@
         return;
     }
 
+    // Injetar CSS dinâmico para garantir que os estilos funcionem imediatamente
+    function ensureDashboardCalendarCSS() {
+        if (document.getElementById('dashboard-calendar-dynamic-css')) {
+            return;
+        }
+        
+        console.log('[CalendarManager] Injetando CSS dinâmico para dashboard');
+        const style = document.createElement('style');
+        style.id = 'dashboard-calendar-dynamic-css';
+        style.textContent = `
+        /* Estilos dinâmicos para dashboard - aplicados imediatamente */
+        .fc-day-has-participants {
+            position: relative !important;
+        }
+        
+        .fc-day-has-participants:after {
+            content: "" !important;
+            position: absolute !important;
+            top: 0 !important;
+            right: 0 !important;
+            width: 0 !important;
+            height: 0 !important;
+            border-style: solid !important;
+            border-width: 0 12px 12px 0 !important;
+            border-color: transparent #198754 transparent transparent !important;
+            z-index: 5 !important;
+        }
+        
+        .participant-count {
+            position: absolute !important;
+            bottom: 8px !important;
+            right: 8px !important;
+            background-color: #198754 !important;
+            color: white !important;
+            border-radius: 50% !important;
+            width: 24px !important;
+            height: 24px !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            line-height: 24px !important;
+            text-align: center !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
+            border: 2px solid white !important;
+            z-index: 10 !important;
+            display: block !important;
+        }
+        
+        /* Estilos de highlight aplicados imediatamente */
+        .dashboard-highlight-immediate[data-count="1"] .fc-daygrid-day-frame {
+            background-color: #fff3cd !important;
+            box-shadow: inset 0 0 0 2px #ffc107 !important;
+            border-radius: 6px !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .dashboard-highlight-immediate[data-count="2"] .fc-daygrid-day-frame {
+            background-color: #d1e7dd !important;
+            box-shadow: inset 0 0 0 2px #198754 !important;
+            border-radius: 6px !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .dashboard-highlight-immediate[data-count="3"] .fc-daygrid-day-frame,
+        .dashboard-highlight-immediate[data-count="4"] .fc-daygrid-day-frame,
+        .dashboard-highlight-immediate[data-count="5+"] .fc-daygrid-day-frame {
+            background-color: #bfe5c7 !important;
+            box-shadow: inset 0 0 0 2px #198754 !important;
+            border-radius: 6px !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        /* Estilos para o switch de highlight (funcionalidade adicional) */
+        .highlight-participants .fc-daygrid-day-frame {
+            transition: all 0.3s ease;
+            border-radius: 6px;
+        }
+        
+        .highlight-participants.active[data-count="1"] .fc-daygrid-day-frame {
+            background-color: #fff3cd !important;
+            box-shadow: inset 0 0 0 2px #ffc107;
+        }
+        
+        .highlight-participants.active[data-count="2"] .fc-daygrid-day-frame {
+            background-color: #d1e7dd !important;
+            box-shadow: inset 0 0 0 2px #198754;
+        }
+        
+        .highlight-participants.active[data-count="3"] .fc-daygrid-day-frame,
+        .highlight-participants.active[data-count="4"] .fc-daygrid-day-frame,
+        .highlight-participants.active[data-count="5+"] .fc-daygrid-day-frame {
+            background-color: #bfe5c7 !important;
+            box-shadow: inset 0 0 0 2px #198754;
+        }
+        `;
+        document.head.appendChild(style);
+    }
+
     /**
      * Gerenciamento do calendário do dashboard.
      * Este módulo reinicializa o calendário sempre que for chamado,
@@ -44,6 +141,9 @@
             }
 
             try {
+                // Garantir que o CSS dinâmico está carregado
+                ensureDashboardCalendarCSS();
+                
                 // Se já existe uma instância, destrói-a
                 if (this._calendar) {
                     console.log('[CalendarManager] Instância anterior encontrada. Destruindo...');
@@ -55,8 +155,7 @@
                 this._calendar = GroupSesh.Utils.DateUtils.initCalendar(element);
                 console.log('[CalendarManager] Calendário inicializado.');
 
-                // Configura os botões de navegação e o switch de destaque
-                this._setupNavigationButtons();
+                // Configura apenas o switch de destaque
                 this._setupHighlightSwitch();
 
                 return this._calendar;
@@ -67,54 +166,130 @@
         },
 
         /**
-         * Configura os botões de navegação (prev, today, next).
+         * Configura o switch de destaque no calendário (ex.: highlight-switch).
+         * REMOVIDO: Como os highlights são aplicados imediatamente, o toggle é desnecessário
          * @private
          */
-        _setupNavigationButtons() {
+        _setupHighlightSwitch() {
+            // Toggle removido - highlights são aplicados automaticamente
+            console.log('[CalendarManager] Toggle de highlight removido - estilos aplicados automaticamente');
+        },
+
+        /**
+         * Mostra ou esconde o switch de highlight baseado na disponibilidade de dados.
+         * REMOVIDO: Toggle não é mais necessário
+         * @param {boolean} hasData - Se há dados de disponibilidade
+         * @private
+         */
+        _toggleHighlightSwitch(hasData) {
+            // Esconder o toggle completamente já que não é mais necessário
             const DOMUtils = GroupSesh.Utils.DOMUtils;
-            const prevMonthBtn = DOMUtils.getElementById('prev-month-btn');
-            if (prevMonthBtn) {
-                DOMUtils.addEventListener(prevMonthBtn, 'click', () => {
-                    console.log('[CalendarManager] Botão "mês anterior" clicado.');
-                    if (this._calendar) this._calendar.prev();
-                });
-            }
-            const todayBtn = DOMUtils.getElementById('today-btn');
-            if (todayBtn) {
-                DOMUtils.addEventListener(todayBtn, 'click', () => {
-                    console.log('[CalendarManager] Botão "hoje" clicado.');
-                    if (this._calendar) this._calendar.today();
-                });
-            }
-            const nextMonthBtn = DOMUtils.getElementById('next-month-btn');
-            if (nextMonthBtn) {
-                DOMUtils.addEventListener(nextMonthBtn, 'click', () => {
-                    console.log('[CalendarManager] Botão "próximo mês" clicado.');
-                    if (this._calendar) this._calendar.next();
-                });
+            const highlightSwitch = DOMUtils.getElementById('highlight-switch');
+            const highlightContainer = highlightSwitch?.closest('.d-flex');
+            
+            if (highlightContainer) {
+                highlightContainer.style.display = 'none';
+                console.log('[CalendarManager] Toggle de highlight escondido - não é mais necessário');
             }
         },
 
         /**
-         * Configura o switch de destaque no calendário (ex.: highlight-switch).
+         * Força a aplicação dos estilos no calendário quando há problemas de timing.
+         * @param {Object} data - Dados de disponibilidade
          * @private
          */
-        _setupHighlightSwitch() {
-            const DOMUtils = GroupSesh.Utils.DOMUtils;
-            const highlightSwitch = DOMUtils.getElementById('highlight-switch');
-            if (highlightSwitch) {
-                DOMUtils.addEventListener(highlightSwitch, 'change', () => {
-                    console.log('[CalendarManager] Switch de destaque alterado:', highlightSwitch.checked);
-                    const dayElements = document.querySelectorAll('.highlight-participants');
-                    dayElements.forEach(el => {
-                        if (highlightSwitch.checked) {
-                            el.classList.add('active');
-                        } else {
-                            el.classList.remove('active');
-                        }
-                    });
-                });
+        _forceStyleApplication(data) {
+            if (!data || !data.availability_by_date) return;
+            
+            console.log('[CalendarManager] Forçando aplicação de estilos...');
+            
+            // Para cada data com participantes, garantir que os estilos estão aplicados
+            for (const dateStr in data.availability_by_date) {
+                if (Object.prototype.hasOwnProperty.call(data.availability_by_date, dateStr)) {
+                    const participants = data.availability_by_date[dateStr];
+                    if (Array.isArray(participants) && participants.length > 0) {
+                        const count = participants.length;
+                        
+                        // Encontrar o elemento do dia no calendário
+                        const dayElements = document.querySelectorAll(`[data-date="${dateStr}"]`);
+                        dayElements.forEach(dayElement => {
+                            // Aplicar classes básicas
+                            dayElement.classList.add('fc-day-has-participants');
+                            dayElement.classList.add('highlight-participants');
+                            dayElement.classList.add('dashboard-highlight-immediate');
+                            
+                            // Aplicar data-count
+                            const category = count >= 5 ? '5+' : count.toString();
+                            dayElement.setAttribute('data-count', category);
+                            
+                            // Aplicar estilos via JavaScript para garantir visibilidade imediata
+                            const dayFrame = dayElement.querySelector('.fc-daygrid-day-frame');
+                            if (dayFrame) {
+                                // Aplicar estilos baseados no count
+                                let bgColor, borderColor;
+                                switch(category) {
+                                    case '1':
+                                        bgColor = '#fff3cd';
+                                        borderColor = '#ffc107';
+                                        break;
+                                    case '2':
+                                        bgColor = '#d1e7dd';
+                                        borderColor = '#198754';
+                                        break;
+                                    case '3':
+                                    case '4':
+                                    case '5+':
+                                        bgColor = '#bfe5c7';
+                                        borderColor = '#198754';
+                                        break;
+                                    default:
+                                        bgColor = '';
+                                        borderColor = '';
+                                }
+                                
+                                if (bgColor) {
+                                    dayFrame.style.backgroundColor = bgColor;
+                                    dayFrame.style.boxShadow = `inset 0 0 0 2px ${borderColor}`;
+                                    dayFrame.style.borderRadius = '6px';
+                                    dayFrame.style.transition = 'all 0.3s ease';
+                                }
+                                
+                                // Adicionar contador se não existir
+                                if (!dayFrame.querySelector('.participant-count')) {
+                                    const countEl = GroupSesh.Utils.DOMUtils.createElement('div', {
+                                        className: 'participant-count'
+                                    }, count.toString());
+                                    dayFrame.appendChild(countEl);
+                                }
+                            }
+                        });
+                    }
+                }
             }
+            
+            console.log('[CalendarManager] Estilos aplicados com sucesso.');
+        },
+
+        /**
+         * Aplica estilos imediatos com múltiplas verificações de timing
+         * @param {Object} data - Dados de disponibilidade
+         * @private
+         */
+        _applyImmediateStyles(data) {
+            const applyStyles = () => {
+                this._forceStyleApplication(data);
+            };
+            
+            // Aplicar estilos imediatamente
+            applyStyles();
+            
+            // Verificações adicionais para garantir aplicação (como no create.js)
+            setTimeout(applyStyles, 100);
+            setTimeout(applyStyles, 250);
+            setTimeout(applyStyles, 500);
+            setTimeout(applyStyles, 1000);
+            
+            console.log('[CalendarManager] Estilos imediatos configurados com múltiplas verificações');
         },
 
         /**
@@ -132,6 +307,10 @@
                 console.warn('[CalendarManager] Dados de disponibilidade inválidos.');
                 return;
             }
+            
+            // Verificar se há dados de disponibilidade para mostrar/esconder o switch
+            const hasAvailabilityData = Object.keys(data.availability_by_date).length > 0;
+            this._toggleHighlightSwitch(hasAvailabilityData);
             try {
                 console.log('[CalendarManager] Atualizando calendário com novos dados...');
                 // Armazena os dados para referência futura
@@ -176,9 +355,42 @@
                         const count = info.event.extendedProps.count;
                         const dayElement = info.el.closest('.fc-daygrid-day');
                         if (!dayElement) return;
+                        
+                        // Aplicar classes e atributos imediatamente
                         dayElement.classList.add('fc-day-has-participants');
+                        dayElement.classList.add('highlight-participants');
+                        dayElement.classList.add('dashboard-highlight-immediate');
+                        const category = count >= 5 ? '5+' : count.toString();
+                        dayElement.setAttribute('data-count', category);
+                        
                         const dayFrame = info.el.closest('.fc-daygrid-day-frame');
                         if (dayFrame) {
+                            // Aplicar estilos via JavaScript imediatamente
+                            let bgColor, borderColor;
+                            switch(category) {
+                                case '1':
+                                    bgColor = '#fff3cd';
+                                    borderColor = '#ffc107';
+                                    break;
+                                case '2':
+                                    bgColor = '#d1e7dd';
+                                    borderColor = '#198754';
+                                    break;
+                                case '3':
+                                case '4':
+                                case '5+':
+                                    bgColor = '#bfe5c7';
+                                    borderColor = '#198754';
+                                    break;
+                            }
+                            
+                            if (bgColor) {
+                                dayFrame.style.backgroundColor = bgColor;
+                                dayFrame.style.boxShadow = `inset 0 0 0 2px ${borderColor}`;
+                                dayFrame.style.borderRadius = '6px';
+                                dayFrame.style.transition = 'all 0.3s ease';
+                            }
+                            
                             let countEl = dayFrame.querySelector('.participant-count');
                             if (!countEl) {
                                 countEl = GroupSesh.Utils.DOMUtils.createElement('div', {
@@ -189,9 +401,6 @@
                                 countEl.textContent = count.toString();
                             }
                         }
-                        dayElement.classList.add('highlight-participants');
-                        const category = count >= 5 ? '5+' : count.toString();
-                        dayElement.setAttribute('data-count', category);
                     }
                 });
 
@@ -199,15 +408,8 @@
                 this._calendar.render();
                 console.log('[CalendarManager] Calendário atualizado e renderizado.');
 
-                // Se o switch de destaque estiver ativo, garante que os dias marcados fiquem com a classe "active"
-                const highlightSwitch = GroupSesh.Utils.DOMUtils.getElementById('highlight-switch');
-                if (highlightSwitch && highlightSwitch.checked) {
-                    setTimeout(() => {
-                        document.querySelectorAll('.highlight-participants').forEach(el => {
-                            el.classList.add('active');
-                        });
-                    }, 100);
-                }
+                // Aplicar estilos imediatos com múltiplas verificações
+                this._applyImmediateStyles(data);
 
                 // Notifica outros módulos que o calendário foi atualizado
                 GroupSesh.Core.Events.publish('calendar:updated', events.length);

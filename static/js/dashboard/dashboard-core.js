@@ -153,11 +153,8 @@
                 // Atualizar contadores
                 this._updateParticipantCount();
 
-                // Atualizar calendário
-                GroupSesh.Dashboard.CalendarManager.updateWithData(
-                    this._surveyData,
-                    this._showParticipantsForDate.bind(this)
-                );
+                // Atualizar calendário com retry para garantir aplicação dos estilos
+                this._updateCalendarWithRetry();
 
                 // Atualizar lista de participantes
                 GroupSesh.Dashboard.ParticipantList.updateData(this._surveyData.participants);
@@ -286,6 +283,55 @@
                 const count = Object.keys(this._surveyData.participants).length;
                 participantCount.textContent = count;
             }
+        },
+
+        /**
+         * Atualiza o calendário com retry para garantir aplicação dos estilos
+         * @private
+         */
+        _updateCalendarWithRetry() {
+            const updateCalendar = () => {
+                try {
+                    GroupSesh.Dashboard.CalendarManager.updateWithData(
+                        this._surveyData,
+                        this._showParticipantsForDate.bind(this)
+                    );
+                } catch (error) {
+                    console.error('[Dashboard] Erro ao atualizar calendário:', error);
+                }
+            };
+            
+            // Função para verificar se os estilos foram aplicados
+            const verifyStylesApplied = () => {
+                const hasParticipants = document.querySelector('.fc-day-has-participants');
+                const hasHighlightImmediate = document.querySelector('.dashboard-highlight-immediate');
+                const hasVisibleStyles = document.querySelector('.fc-daygrid-day-frame[style*="background-color"]');
+                
+                if (this._surveyData.availability_by_date && Object.keys(this._surveyData.availability_by_date).length > 0) {
+                    if (!hasParticipants || !hasHighlightImmediate || !hasVisibleStyles) {
+                        console.log('[Dashboard] Estilos não totalmente aplicados, reaplicando...');
+                        return false;
+                    }
+                }
+                return true;
+            };
+            
+            // Primeira aplicação
+            updateCalendar();
+            
+            // Verificações múltiplas para garantir aplicação (como no create.js)
+            const verificationTimes = [100, 250, 500, 1000, 1500];
+            
+            verificationTimes.forEach(delay => {
+                setTimeout(() => {
+                    if (!verifyStylesApplied()) {
+                        console.log(`[Dashboard] Reaplicando estilos após ${delay}ms`);
+                        updateCalendar();
+                    }
+                }, delay);
+            });
+            
+            console.log('[Dashboard] Calendário atualizado com verificações múltiplas de timing');
         },
 
         /**

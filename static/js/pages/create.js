@@ -67,6 +67,11 @@
             z-index: 1;
         }
 
+        /* Aplicar estilo também ao frame interno */
+        .fc-day-selected .fc-daygrid-day-frame {
+            background-color: rgba(13, 110, 253, 0.25) !important;
+        }
+
         /* Dias passados */
         .fc-day-past {
             background-color: #f8f9fa;
@@ -75,6 +80,15 @@
 
         .theme-dark .fc-day-past {
             background-color: #2a2a2a;
+        }
+
+        /* Garantir que o estilo seja aplicado mesmo com outros estilos */
+        .fc-daygrid-day.fc-day-selected {
+            background-color: rgba(13, 110, 253, 0.25) !important;
+        }
+
+        .fc-daygrid-day.fc-day-selected .fc-daygrid-day-frame {
+            background-color: rgba(13, 110, 253, 0.25) !important;
         }
         `;
         document.head.appendChild(style);
@@ -108,8 +122,10 @@
         // Inicializar fallbacks para dependências essenciais
         ensureCriticalDependencies();
         
-        // Inicializar
-        init();
+        // Aguardar um pouco mais para garantir que tudo está carregado
+        setTimeout(() => {
+            init();
+        }, 50);
     }
     
     // Garantir que dependências críticas existam, mesmo que como stubs
@@ -217,6 +233,13 @@
     function init() {
         console.log('[CreateSurvey] Inicializando módulo de criação de survey...');
         
+        // Verificar se o FullCalendar está disponível
+        if (typeof FullCalendar === 'undefined') {
+            console.error('[CreateSurvey] FullCalendar não está disponível. Aguardando...');
+            setTimeout(init, 100);
+            return;
+        }
+        
         // Verificar novamente se estamos na página de criação de survey
         const form = document.getElementById('create-survey-form');
         const calendarEl = document.getElementById('calendar');
@@ -276,10 +299,16 @@
     
     // Handler para clique em data no calendário
     function handleDateClick(info) {
-        console.log('[CreateSurvey] Clique em data:', info.dateStr);
+        console.log('[CreateSurvey] Clique em data:', info.dateStr, 'Elemento:', info.dayEl);
         
         const dateStr = info.dateStr;
         const dayEl = info.dayEl;
+        
+        // Verificar se o elemento do dia existe
+        if (!dayEl) {
+            console.error('[CreateSurvey] Elemento do dia não encontrado para:', dateStr);
+            return;
+        }
         
         // Usar a função isPastDate local e segura
         if (isPastDate(info.date)) {
@@ -292,14 +321,29 @@
             console.log('[CreateSurvey] Removendo data da seleção:', dateStr);
             window.selectedDates.delete(dateStr);
             dayEl.classList.remove('fc-day-selected');
+            
+            // Remover estilo também do frame interno
+            const frame = dayEl.querySelector('.fc-daygrid-day-frame');
+            if (frame) {
+                frame.style.backgroundColor = '';
+            }
         } else {
             console.log('[CreateSurvey] Adicionando data à seleção:', dateStr);
             window.selectedDates.add(dateStr);
             dayEl.classList.add('fc-day-selected');
+            
+            // Aplicar estilo também ao frame interno para garantir visibilidade
+            const frame = dayEl.querySelector('.fc-daygrid-day-frame');
+            if (frame) {
+                frame.style.backgroundColor = 'rgba(13, 110, 253, 0.25)';
+            }
         }
         
         // Atualizar UI
         updateSelectedDatesUI();
+        
+        // Log adicional para debug
+        console.log('[CreateSurvey] Total de datas selecionadas:', window.selectedDates.size);
     }
     
     /**
@@ -324,6 +368,12 @@
                 if (dayEl) {
                     console.log(`[CreateSurvey] Reaplicando classe de seleção visual ao dia ${dateStr}`);
                     dayEl.classList.add('fc-day-selected');
+                    
+                    // Aplicar estilo também ao frame interno para garantir visibilidade
+                    const frame = dayEl.querySelector('.fc-daygrid-day-frame');
+                    if (frame) {
+                        frame.style.backgroundColor = 'rgba(13, 110, 253, 0.25)';
+                    }
                 }
             });
         }, 10); // Pequeno timeout para garantir que o DOM foi atualizado
@@ -344,9 +394,13 @@
             
             // Destruir qualquer instância existente
             if (window.calendar && typeof window.calendar.destroy === 'function') {
+                console.log('[CreateSurvey] Destruindo instância anterior do calendário');
                 window.calendar.destroy();
                 window.calendar = null;
             }
+            
+            // Limpar o elemento do calendário
+            calendarEl.innerHTML = '';
             
             // Criar nova instância diretamente
             window.calendar = new FullCalendar.Calendar(calendarEl, {
@@ -357,14 +411,30 @@
                 datesSet: handleDatesSet,    // NOVO: Adicionar handler para evento datesSet
                 selectable: true,
                 dayMaxEvents: true,
-                fixedWeekCount: false
+                fixedWeekCount: false,
+                // Garantir que os eventos sejam configurados corretamente
+                eventClick: function(info) {
+                    // Prevenir comportamento padrão
+                    info.jsEvent.preventDefault();
+                }
             });
             
+            // Renderizar o calendário
             window.calendar.render();
             console.log('[CreateSurvey] Calendário inicializado com sucesso');
             
-            // Restaurar seleções visuais
-            // Isso vai ser chamado automaticamente pelo evento datesSet quando o calendário for renderizado
+            // Aguardar um pouco e então aplicar estilos visuais
+            setTimeout(() => {
+                applySelectedDatesVisuals();
+                console.log('[CreateSurvey] Estilos visuais aplicados após inicialização');
+                
+                // Verificação adicional para garantir que o CSS foi aplicado
+                setTimeout(() => {
+                    ensureCalendarCSS();
+                    applySelectedDatesVisuals();
+                    console.log('[CreateSurvey] Verificação adicional de estilos aplicada');
+                }, 200);
+            }, 100);
             
             return window.calendar;
         } catch (error) {
@@ -387,6 +457,12 @@
             const dayEl = document.querySelector(`.fc-daygrid-day[data-date="${dateStr}"]`);
             if (dayEl) {
                 dayEl.classList.add('fc-day-selected');
+                
+                // Aplicar estilo também ao frame interno para garantir visibilidade
+                const frame = dayEl.querySelector('.fc-daygrid-day-frame');
+                if (frame) {
+                    frame.style.backgroundColor = 'rgba(13, 110, 253, 0.25)';
+                }
             }
         });
     }
@@ -472,8 +548,16 @@
     function setupFormSubmission(form, submitButton, resultContainer) {
         if (!form || !submitButton || !resultContainer) return;
         
+        let isSubmitting = false; // Proteção contra dupla submissão
+        
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
+            
+            // Proteção contra dupla submissão
+            if (isSubmitting) {
+                console.warn('[CreateSurvey] Submissão já em andamento, ignorando nova tentativa');
+                return;
+            }
             
             if (!validateForm(form)) {
                 console.warn('[CreateSurvey] Formulário inválido. Corrigindo erros antes de prosseguir.');
@@ -486,6 +570,9 @@
                 console.warn('[CreateSurvey] Nenhuma data selecionada. Seleção de datas é obrigatória.');
                 return;
             }
+            
+            // Marcar como submissão em andamento
+            isSubmitting = true;
             
             // Atualizar UI para estado de carregamento
             submitButton.disabled = true;
@@ -579,7 +666,8 @@
                     form.parentNode.insertBefore(errorEl, form);
                 }
             } finally {
-                // Restaurar estado do botão
+                // Restaurar estado do botão e permitir nova submissão
+                isSubmitting = false;
                 submitButton.disabled = false;
                 submitButton.innerHTML = `<i class="bi bi-calendar-check me-2"></i>${window.APP_CONFIG?.messages?.createSurvey || 'Criar Survey'}`;
             }
@@ -691,24 +779,34 @@
     function ensureCalendarClickability() {
         if (!isCreateSurveyPage()) return;
         
+        console.log('[CreateSurvey] Verificando clicabilidade do calendário...');
+        
         // Se o calendário já existir, verificar eventos
         if (window.calendar) {
-            console.log('[CreateSurvey] Verificando se o calendário tem eventos de clique...');
+            console.log('[CreateSurvey] Calendário existe, verificando configuração de eventos...');
             
-            // Se o calendário já existe mas não tem handler de clique, configurá-lo
-            if (!window.calendar._handlers || !window.calendar._handlers.dateClick) {
-                console.log('[CreateSurvey] Adicionando handler de clique ao calendário existente');
+            // Verificar se o calendário tem o handler de clique configurado
+            const currentOptions = window.calendar.getOption('dateClick');
+            if (!currentOptions || typeof currentOptions !== 'function') {
+                console.log('[CreateSurvey] Handler de clique não encontrado, configurando...');
                 window.calendar.setOption('dateClick', handleDateClick);
+            } else {
+                console.log('[CreateSurvey] Handler de clique já configurado');
             }
             
-            // Se o calendário não tem handler de mudança de visualização, configurá-lo
-            if (!window.calendar._handlers || !window.calendar._handlers.datesSet) {
-                console.log('[CreateSurvey] Adicionando handler datesSet ao calendário existente');
+            // Verificar se o calendário tem o handler de mudança de visualização
+            const datesSetHandler = window.calendar.getOption('datesSet');
+            if (!datesSetHandler || typeof datesSetHandler !== 'function') {
+                console.log('[CreateSurvey] Handler datesSet não encontrado, configurando...');
                 window.calendar.setOption('datesSet', handleDatesSet);
+            } else {
+                console.log('[CreateSurvey] Handler datesSet já configurado');
             }
             
             // Aplicar estilos visuais para datas selecionadas
             applySelectedDatesVisuals();
+        } else {
+            console.log('[CreateSurvey] Calendário não existe ainda, aguardando inicialização...');
         }
     }
     
@@ -716,6 +814,10 @@
     setTimeout(ensureCalendarClickability, 500);
     setTimeout(applySelectedDatesVisuals, 500); // Aplicar estilos visuais após meio segundo
     setTimeout(applySelectedDatesVisuals, 1000); // E novamente após um segundo para garantir
+    
+    // Verificações adicionais para garantir que tudo funcione
+    setTimeout(ensureCalendarClickability, 1500);
+    setTimeout(ensureCalendarClickability, 2000);
     
     // Exportar função para janela global (uso em HTML)
     window.initializeCalendar = initializeCalendar;

@@ -8,20 +8,35 @@
 
 /* Cabeçalho do calendário */
 .fc-header-toolbar {
-    margin-bottom: 1em !important;
+    margin-bottom: 1.5em !important;
+    padding: 0.5rem 0;
+}
+
+/* Melhorar aparência dos botões do header */
+.fc-toolbar-chunk {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 /* Botões do calendário */
 .fc-button {
-    background-color: #f8f9fa !important;
-    color: #333 !important;
+    background-color: #ffffff !important;
+    color: #495057 !important;
     border: 1px solid #dee2e6 !important;
-    box-shadow: none !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+    border-radius: 6px !important;
+    padding: 0.375rem 0.75rem !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
 }
 
 .fc-button:hover {
-    background-color: #e9ecef !important;
-    color: #333 !important;
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+    border-color: #adb5bd !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
 }
 
 .fc-button-primary:not(:disabled).fc-button-active,
@@ -29,6 +44,7 @@
     background-color: #0d6efd !important;
     color: #fff !important;
     border-color: #0d6efd !important;
+    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.3) !important;
 }
 
 /* Cabeçalho dos dias */
@@ -41,15 +57,19 @@
 /* Células dos dias */
 .fc-daygrid-day {
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    margin: 1px;
 }
 
 .fc-daygrid-day:hover {
-    background-color: rgba(13, 110, 253, 0.05);
+    background-color: rgba(13, 110, 253, 0.08) !important;
+    transform: scale(1.02);
 }
 
 .fc-day-today {
-    background-color: rgba(13, 110, 253, 0.1) !important;
+    background-color: rgba(13, 110, 253, 0.15) !important;
+    border: 2px solid #0d6efd !important;
 }
 
 /* Altura mínima das células */
@@ -110,21 +130,3 @@
     }
 }
 
-/* Estilo para dias destacados */
-.highlight-participants.active[data-count="0"] .fc-daygrid-day-frame {
-    background-color: #f8d7da !important; /* vermelho claro */
-}
-
-.highlight-participants.active[data-count="1"] .fc-daygrid-day-frame {
-    background-color: #fff3cd !important; /* amarelo claro */
-}
-
-.highlight-participants.active[data-count="2"] .fc-daygrid-day-frame {
-    background-color: #d1e7dd !important; /* verde claro */
-}
-
-.highlight-participants.active[data-count="3"] .fc-daygrid-day-frame,
-.highlight-participants.active[data-count="4"] .fc-daygrid-day-frame,
-.highlight-participants.active[data-count="5+"] .fc-daygrid-day-frame {
-    background-color: #bfe5c7 !important; /* verde médio */
-}

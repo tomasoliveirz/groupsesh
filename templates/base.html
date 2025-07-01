@@ -106,17 +106,28 @@
                                     {% endif %}
                                     <span class="d-none d-md-inline-block user-name">{{ current_user.name }}</span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
                                     <!-- These links include data-no-transition so that navigation is traditional -->
+                                    <li>
+                                        <h6 class="dropdown-header d-flex align-items-center">
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            {{ current_user.name }}
+                                        </h6>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" data-no-transition="true" href="{{ url_for('profile_bp.profile', lang_code=g.lang_code) }}">
                                         <i class="bi bi-person me-2"></i>{{ _('My Profile') }}
                                     </a></li>
                                     <li><a class="dropdown-item" data-no-transition="true" href="{{ url_for('profile_bp.my_surveys', lang_code=g.lang_code) }}">
                                         <i class="bi bi-calendar-check me-2"></i>{{ _('My Surveys') }}
+                                        <span class="badge bg-primary ms-auto">{{ _('New') }}</span>
+                                    </a></li>
+                                    <li><a class="dropdown-item" data-no-transition="true" href="{{ url_for('create_survey_page', lang_code=g.lang_code) }}">
+                                        <i class="bi bi-plus-circle me-2"></i>{{ _('Create Survey') }}
                                     </a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="{{ url_for('auth.logout', lang_code=g.lang_code) }}">
-                                        <i class="bi bi-box-arrow-right me-2"></i>{{ _('Logout') }}
+                                        <i class="bi bi-box-arrow-right me-2 text-danger"></i>{{ _('Logout') }}
                                     </a></li>
                                 </ul>
                             </div>
@@ -272,8 +283,7 @@
             const pathname = window.location.pathname;
             if (pathname.includes('/create-survey')) {
                 const scripts = [
-                    '/static/js/utils/validation.js',
-                    '/static/js/pages/create.js'
+                    '/static/js/utils/validation.js'
                 ];
                 scripts.forEach(scriptPath => {
                     const script = document.createElement('script');
