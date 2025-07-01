@@ -124,7 +124,7 @@
         
         // Aguardar um pouco mais para garantir que tudo está carregado
         setTimeout(() => {
-            init();
+        init();
         }, 50);
     }
     
