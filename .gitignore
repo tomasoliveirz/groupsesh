@@ -2,3 +2,8 @@
 .env
 .env.*
 !.env.example
+
+# Dados locais da app (criados em runtime; contêm emails de utilizadores)
+instance/
+*.db
+*.sqlite3
